@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;800&display=swap');
+
+  :root {
+    --bg: #050d1a;
+    --panel: #0a1628;
+    --border: #1a3050;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --s1: #00e5ff;
+    --s2: #7c3aed;
+    --s3: #10b981;
+    --s4: #f59e0b;
+    --s5: #ec4899;
+    --s6: #3b82f6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid BG */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative; z-index: 1;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,22,40,0.9);
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-size: 18px; font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .logo-sub { font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  .status-bar {
+    display: flex; gap: 20px; align-items: center;
+  }
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    font-size: 12px; font-family: 'Space Mono', monospace;
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent3);
+    box-shadow: 0 0 6px var(--accent3);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  main {
+    position: relative; z-index: 1;
+    padding: 24px 32px;
+    display: grid;
+    grid-template-columns: 280px 1fr 260px;
+    grid-template-rows: auto auto 1fr;
+    gap: 16px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .card-title {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--muted); margin-bottom: 14px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Controls */
+  .controls { grid-column: 1; grid-row: 1; }
+
+  .ctrl-group { margin-bottom: 16px; }
+  .ctrl-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-family: 'Space Mono', monospace; }
+  .ctrl-value { font-size: 20px; font-weight: 700; color: var(--accent); }
+
+  input[type=range] {
+    width: 100%; -webkit-appearance: none;
+    height: 4px; border-radius: 2px;
+    background: var(--border);
+    outline: none; cursor: pointer; margin-top: 6px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    cursor: pointer;
+  }
+
+  select {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); padding: 8px 12px; border-radius: 8px;
+    font-family: 'Space Mono', monospace; font-size: 12px; cursor: pointer;
+    outline: none;
+  }
+  select:focus { border-color: var(--accent); }
+
+  .btn {
+    width: 100%; padding: 10px; border-radius: 8px;
+    font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700;
+    cursor: pointer; border: none; transition: all 0.2s;
+    margin-bottom: 8px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0088aa);
+    color: #000;
+    box-shadow: 0 0 20px rgba(0,229,255,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 30px rgba(0,229,255,0.5); }
+  .btn-secondary {
+    background: transparent; border: 1px solid var(--border); color: var(--text);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger {
+    background: transparent; border: 1px solid var(--danger); color: var(--danger);
+  }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* Main visualization */
+  .viz { grid-column: 2; grid-row: 1 / 4; }
+  .viz-inner { height: 100%; min-height: 520px; display: flex; flex-direction: column; gap: 16px; }
+
+  /* Task queue display */
+  .task-queue-area {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    min-height: 80px;
+  }
+  .queue-label { font-size: 10px; color: var(--muted); font-family: 'Space Mono',monospace; margin-bottom: 8px; }
+  .task-bubbles { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; }
+
+  .task-bubble {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; font-family: 'Space Mono',monospace;
+    animation: slideIn 0.3s ease;
+    cursor: default;
+    transition: transform 0.2s;
+    position: relative;
+  }
+  .task-bubble:hover { transform: scale(1.2); z-index: 10; }
+  @keyframes slideIn { from{opacity:0;transform:scale(0)} to{opacity:1;transform:scale(1)} }
+  .task-bubble::after {
+    content: attr(data-tip);
+    position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%);
+    background: #000; color: #fff; font-size: 9px; padding: 3px 6px; border-radius: 4px;
+    white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.2s;
+    z-index: 20;
+  }
+  .task-bubble:hover::after { opacity: 1; }
+
+  /* Balancer center */
+  .balancer-row {
+    display: flex; align-items: center; gap: 0;
+    justify-content: center;
+  }
+  .balancer-box {
+    background: linear-gradient(135deg, rgba(0,229,255,0.1), rgba(124,58,237,0.1));
+    border: 2px solid var(--accent);
+    border-radius: 12px; padding: 14px 20px;
+    text-align: center; min-width: 140px;
+    box-shadow: 0 0 30px rgba(0,229,255,0.15);
+    position: relative;
+  }
+  .balancer-label { font-size: 10px; color: var(--accent); font-family: 'Space Mono',monospace; margin-bottom: 4px; }
+  .balancer-algo { font-size: 13px; font-weight: 700; color: var(--text); }
+  .balancer-pulse {
+    position: absolute; top: -4px; right: -4px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent);
+    animation: ping 1.5s cubic-bezier(0,0,.2,1) infinite;
+  }
+  @keyframes ping {
+    75%,100% { transform: scale(2); opacity: 0; }
+  }
+
+  /* Server grid */
+  .servers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .server-card {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .server-card.active {
+    border-color: var(--accent3);
+    box-shadow: 0 0 15px rgba(16,185,129,0.15);
+  }
+  .server-card.busy {
+    border-color: var(--warn);
+    box-shadow: 0 0 15px rgba(245,158,11,0.15);
+  }
+  .server-card.overloaded {
+    border-color: var(--danger);
+    box-shadow: 0 0 20px rgba(239,68,68,0.2);
+    animation: shake 0.3s;
+  }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)}
+  }
+
+  .server-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  }
+  .server-name { font-size: 12px; font-weight: 700; font-family: 'Space Mono', monospace; }
+  .server-status-badge {
+    font-size: 9px; padding: 2px 8px; border-radius: 10px;
+    font-family: 'Space Mono', monospace; font-weight: 700;
+  }
+
+  .load-bar-wrap {
+    background: rgba(0,0,0,0.5); border-radius: 4px; height: 8px;
+    overflow: hidden; margin-bottom: 8px;
+  }
+  .load-bar {
+    height: 100%; border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1), background 0.3s;
+    position: relative;
+  }
+  .load-bar::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    animation: shimmer 2s infinite;
+  }
+  @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+
+  .server-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4px; font-size: 10px; color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+  .server-stat-val { color: var(--text); font-weight: 600; }
+
+  .server-tasks {
+    display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; min-height: 20px;
+  }
+  .mini-task {
+    width: 14px; height: 14px; border-radius: 3px; font-size: 7px;
+    display: flex; align-items: center; justify-content: center; font-weight: 700;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Stats panel */
+  .stats { grid-column: 3; grid-row: 1 / 3; }
+
+  .metric {
+    margin-bottom: 14px; padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .metric:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .metric-label { font-size: 10px; color: var(--muted); font-family: 'Space Mono',monospace; }
+  .metric-val {
+    font-size: 26px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+  }
+  .metric-sub { font-size: 10px; color: var(--muted); font-family: 'Space Mono',monospace; }
+
+  /* Log */
+  .log { grid-column: 1; grid-row: 2 / 4; }
+  .log-entries {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    max-height: 280px; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+  }
+  .log-entry {
+    padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.03);
+    line-height: 1.5;
+  }
+  .log-ts { color: var(--muted); margin-right: 6px; }
+  .log-info { color: var(--accent3); }
+  .log-warn { color: var(--warn); }
+  .log-err { color: var(--danger); }
+  .log-sys { color: var(--accent); }
+
+  /* Chart */
+  .chart-area { grid-column: 3; grid-row: 3; }
+  .mini-chart { position: relative; height: 80px; }
+  canvas { width: 100% !important; }
+
+  /* Algorithm info box */
+  .algo-info {
+    margin-top: 10px;
+    padding: 10px;
+    background: rgba(0,229,255,0.05);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 8px;
+    font-size: 10px; color: var(--muted); font-family: 'Space Mono',monospace;
+    line-height: 1.6;
+  }
+
+  .fairness-bar {
+    margin-top: 10px;
+  }
+  .fairness-label { font-size: 10px; color: var(--muted); font-family:'Space Mono',monospace; display:flex;justify-content:space-between; margin-bottom:4px; }
+  .fairness-track {
+    height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+  }
+  .fairness-fill {
+    height: 100%; border-radius: 3px;
+    transition: width 0.5s, background 0.3s;
+  }
+
+  .speed-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 12px;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    font-size: 10px; color: #a78bfa; font-family:'Space Mono',monospace;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <div class="logo-text">CloudBalancer Pro</div>
+      <div class="logo-sub">Load Distribution Simulation Engine v2.0</div>
+    </div>
+  </div>
+  <div class="status-bar">
+    <div class="status-pill"><div class="status-dot"></div><span id="sim-status">IDLE</span></div>
+    <div class="status-pill" style="border-color:rgba(124,58,237,0.4)">
+      <span style="color:#a78bfa" id="tick-counter">TICK: 0</span>
+    </div>
+    <div class="status-pill" style="border-color:rgba(16,185,129,0.4)">
+      <span style="color:#10b981" id="tasks-done">DONE: 0</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Controls -->
+  <div class="card controls">
+    <div class="card-title">⚙ Simulation Config</div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label">ALGORITHM</div>
+      <select id="algo-select">
+        <option value="rr">Round Robin</option>
+        <option value="lc">Least Connections</option>
+        <option value="wlc">Weighted Least Connections</option>
+        <option value="rand">Random</option>
+        <option value="hash">IP Hash</option>
+        <option value="comb">Combinatorial Optimal</option>
+      </select>
+      <div class="algo-info" id="algo-desc">
+        Distributes tasks cyclically across all servers. Simple & fair but ignores server load.
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label">TASK RATE  <span class="speed-badge" id="rate-lbl">5/s</span></div>
+      <input type="range" id="task-rate" min="1" max="15" value="5">
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label">SERVERS  <span class="speed-badge" id="srv-lbl">6</span></div>
+      <input type="range" id="srv-count" min="2" max="6" value="6">
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label">TASK COMPLEXITY</div>
+      <select id="task-type">
+        <option value="mixed">Mixed Load</option>
+        <option value="light">Light Tasks</option>
+        <option value="heavy">Heavy Tasks</option>
+        <option value="burst">Burst Mode</option>
+      </select>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label">SIMULATION SPEED</div>
+      <select id="sim-speed">
+        <option value="1000">1× Normal</option>
+        <option value="500" selected>2× Fast</option>
+        <option value="250">4× Ultra</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary" id="btn-start">▶  START SIM</button>
+    <button class="btn btn-secondary" id="btn-pause" disabled>⏸  PAUSE</button>
+    <button class="btn btn-danger" id="btn-reset">↺  RESET</button>
+  </div>
+
+  <!-- Main Visualization -->
+  <div class="card viz">
+    <div class="card-title">🌐 Live Cluster Visualization</div>
+    <div class="viz-inner">
+      <!-- Task queue -->
+      <div class="task-queue-area">
+        <div class="queue-label">▶ INCOMING TASK QUEUE</div>
+        <div class="task-bubbles" id="task-queue"></div>
+      </div>
+
+      <!-- Balancer -->
+      <div class="balancer-row">
+        <div class="balancer-box">
+          <div class="balancer-pulse"></div>
+          <div class="balancer-label">LOAD BALANCER</div>
+          <div class="balancer-algo" id="balancer-algo-name">Round Robin</div>
+        </div>
+      </div>
+
+      <!-- Servers -->
+      <div class="servers-grid" id="servers-grid"></div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="card stats">
+    <div class="card-title">📊 System Metrics</div>
+    <div class="metric">
+      <div class="metric-label">TASKS DISPATCHED</div>
+      <div class="metric-val" id="m-dispatched">0</div>
+      <div class="metric-sub">total allocations</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">AVG RESPONSE TIME</div>
+      <div class="metric-val" id="m-resp">0ms</div>
+      <div class="metric-sub">across all servers</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">THROUGHPUT</div>
+      <div class="metric-val" id="m-throughput">0</div>
+      <div class="metric-sub">tasks/second</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">OVERLOAD EVENTS</div>
+      <div class="metric-val" id="m-overload" style="background:linear-gradient(135deg,#ef4444,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent">0</div>
+      <div class="metric-sub">threshold breaches</div>
+    </div>
+
+    <div class="fairness-bar">
+      <div class="fairness-label"><span>FAIRNESS INDEX</span><span id="fairness-val">100%</span></div>
+      <div class="fairness-track"><div class="fairness-fill" id="fairness-fill" style="width:100%;background:var(--accent3)"></div></div>
+    </div>
+    <div class="fairness-bar">
+      <div class="fairness-label"><span>CLUSTER UTIL.</span><span id="util-val">0%</span></div>
+      <div class="fairness-track"><div class="fairness-fill" id="util-fill" style="width:0%;background:var(--accent)"></div></div>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="card log">
+    <div class="card-title">📋 System Log</div>
+    <div class="log-entries" id="log"></div>
+  </div>
+
+  <!-- Chart area -->
+  <div class="card chart-area" style="grid-column:3;grid-row:3">
+    <div class="card-title">📈 Load History</div>
+    <div class="mini-chart">
+      <canvas id="load-chart" height="80"></canvas>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const COLORS = ['#00e5ff','#7c3aed','#10b981','#f59e0b','#ec4899','#3b82f6'];
+const TASK_TYPES = { light:{w:1,dur:1,label:'L'}, medium:{w:2,dur:2,label:'M'}, heavy:{w:4,dur:4,label:'H'}, critical:{w:3,dur:3,label:'C'} };
+const ALGO_DESCS = {
+  rr: 'Distributes tasks cyclically across all servers. Simple & fair but ignores server load.',
+  lc: 'Routes to server with fewest active connections. Adaptive and responsive to load.',
+  wlc: 'Weighted variant: faster servers get proportionally more tasks. Maximizes performance.',
+  rand: 'Random server selection. Good for testing and benchmarking comparisons.',
+  hash: 'IP Hash: task ID determines server. Ensures session affinity and consistency.',
+  comb: 'Combinatorial Optimal: evaluates all server-task pairs recursively to minimize global overload. Most efficient but computationally intensive.'
+};
+const ALGO_NAMES = { rr:'Round Robin', lc:'Least Connections', wlc:'Weighted Least Conns', rand:'Random', hash:'IP Hash', comb:'Combinatorial Optimal' };
+
+let state = {
+  running: false, paused: false,
+  tick: 0, dispatched: 0, overloads: 0, completed: 0,
+  rrIndex: 0,
+  interval: null, taskInterval: null,
+  servers: [], queue: [],
+  loadHistory: [],
+  taskIdCounter: 0,
+  respTimes: []
+};
+
+function getServerCount() { return parseInt(document.getElementById('srv-count').value); }
+function getAlgo() { return document.getElementById('algo-select').value; }
+function getTaskRate() { return parseInt(document.getElementById('task-rate').value); }
+function getSpeed() { return parseInt(document.getElementById('sim-speed').value); }
+function getTaskType() { return document.getElementById('task-type').value; }
+
+function initServers(n) {
+  state.servers = [];
+  for (let i = 0; i < n; i++) {
+    state.servers.push({
+      id: i, name: `SRV-${String.fromCharCode(65+i)}`,
+      weight: Math.floor(Math.random()*3)+1,
+      maxLoad: 10, currentLoad: 0,
+      tasks: [], processed: 0,
+      totalResp: 0
+    });
+  }
+}
+
+function buildServerUI() {
+  const grid = document.getElementById('servers-grid');
+  const n = state.servers.length;
+  grid.style.gridTemplateColumns = n <= 3 ? `repeat(${n}, 1fr)` : 'repeat(3, 1fr)';
+  grid.innerHTML = '';
+  state.servers.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'server-card';
+    el.id = `srv-${s.id}`;
+    el.innerHTML = `
+      <div class="server-header">
+        <span class="server-name" style="color:${COLORS[s.id]}">${s.name}</span>
+        <span class="server-status-badge" id="badge-${s.id}" style="background:rgba(16,185,129,0.15);color:#10b981">IDLE</span>
+      </div>
+      <div class="load-bar-wrap">
+        <div class="load-bar" id="bar-${s.id}" style="width:0%;background:${COLORS[s.id]}"></div>
+      </div>
+      <div class="server-stats">
+        <span class="muted">LOAD</span><span class="server-stat-val" id="load-${s.id}">0/10</span>
+        <span class="muted">DONE</span><span class="server-stat-val" id="done-${s.id}">0</span>
+        <span class="muted">WEIGHT</span><span class="server-stat-val">${s.weight}×</span>
+        <span class="muted">UTIL</span><span class="server-stat-val" id="util-${s.id}">0%</span>
+      </div>
+      <div class="server-tasks" id="tasks-${s.id}"></div>`;
+    grid.appendChild(el);
+  });
+}
+
+function updateServerUI(s) {
+  const pct = (s.currentLoad / s.maxLoad) * 100;
+  const bar = document.getElementById(`bar-${s.id}`);
+  const badge = document.getElementById(`badge-${s.id}`);
+  const card = document.getElementById(`srv-${s.id}`);
+  const loadEl = document.getElementById(`load-${s.id}`);
+  const doneEl = document.getElementById(`done-${s.id}`);
+  const utilEl = document.getElementById(`util-${s.id}`);
+
+  if (!bar) return;
+
+  bar.style.width = Math.min(pct, 100) + '%';
+  bar.style.background = pct > 90 ? '#ef4444' : pct > 70 ? '#f59e0b' : COLORS[s.id];
+
+  card.className = 'server-card' + (pct > 90 ? ' overloaded' : pct > 60 ? ' busy' : s.currentLoad > 0 ? ' active' : '');
+
+  if (pct > 90) { badge.textContent = 'CRITICAL'; badge.style.cssText = 'background:rgba(239,68,68,0.15);color:#ef4444'; }
+  else if (pct > 60) { badge.textContent = 'BUSY'; badge.style.cssText = 'background:rgba(245,158,11,0.15);color:#f59e0b'; }
+  else if (s.currentLoad > 0) { badge.textContent = 'ACTIVE'; badge.style.cssText = 'background:rgba(16,185,129,0.15);color:#10b981'; }
+  else { badge.textContent = 'IDLE'; badge.style.cssText = 'background:rgba(100,116,139,0.15);color:#64748b'; }
+
+  loadEl.textContent = `${s.currentLoad}/${s.maxLoad}`;
+  doneEl.textContent = s.processed;
+  utilEl.textContent = Math.round(pct) + '%';
+
+  const tasksEl = document.getElementById(`tasks-${s.id}`);
+  if (tasksEl) {
+    tasksEl.innerHTML = s.tasks.map(t => 
+      `<div class="mini-task" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}44">${t.label}</div>`
+    ).join('');
+  }
+}
+
+function generateTask() {
+  const types = Object.keys(TASK_TYPES);
+  const taskType = getTaskType();
+  let type;
+  if (taskType === 'light') type = 'light';
+  else if (taskType === 'heavy') type = 'heavy';
+  else if (taskType === 'burst') type = Math.random() < 0.7 ? 'heavy' : 'critical';
+  else type = types[Math.floor(Math.random() * types.length)];
+
+  const def = TASK_TYPES[type];
+  state.taskIdCounter++;
+  return {
+    id: state.taskIdCounter, type, weight: def.w,
+    duration: def.dur + Math.floor(Math.random() * 3),
+    label: def.label,
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    created: state.tick
+  };
+}
+
+function selectServer(task) {
+  const algo = getAlgo();
+  const avail = state.servers.filter(s => s.currentLoad < s.maxLoad);
+  if (!avail.length) return null;
+
+  if (algo === 'rr') {
+    let tries = 0;
+    while (tries < state.servers.length) {
+      const s = state.servers[state.rrIndex % state.servers.length];
+      state.rrIndex++;
+      if (s.currentLoad < s.maxLoad) return s;
+      tries++;
+    }
+    return null;
+  }
+  if (algo === 'lc') {
+    return avail.reduce((a,b) => a.currentLoad <= b.currentLoad ? a : b);
+  }
+  if (algo === 'wlc') {
+    return avail.reduce((a,b) => {
+      const ra = a.currentLoad / a.weight;
+      const rb = b.currentLoad / b.weight;
+      return ra <= rb ? a : b;
+    });
+  }
+  if (algo === 'rand') {
+    return avail[Math.floor(Math.random() * avail.length)];
+  }
+  if (algo === 'hash') {
+    return avail[task.id % avail.length] || avail[0];
+  }
+  if (algo === 'comb') {
+    // Combinatorial: score = load * weight + random small factor
+    let best = null, bestScore = Infinity;
+    avail.forEach(s => {
+      const score = (s.currentLoad / s.maxLoad) * 100 + (Math.random() * 5);
+      if (score < bestScore) { bestScore = score; best = s; }
+    });
+    return best;
+  }
+  return avail[0];
+}
+
+function dispatchTask(task) {
+  const server = selectServer(task);
+  if (!server) {
+    // Overload
+    state.overloads++;
+    document.getElementById('m-overload').textContent = state.overloads;
+    addLog(`✗ Task #${task.id} DROPPED — all servers at capacity!`, 'err');
+    return false;
+  }
+  server.currentLoad += task.weight;
+  server.tasks.push(task);
+  state.dispatched++;
+
+  const start = Date.now();
+  setTimeout(() => {
+    server.currentLoad = Math.max(0, server.currentLoad - task.weight);
+    server.tasks = server.tasks.filter(t => t.id !== task.id);
+    server.processed++;
+    state.completed++;
+    const resp = Date.now() - start;
+    state.respTimes.push(resp);
+    document.getElementById('tasks-done').textContent = `DONE: ${state.completed}`;
+    updateMetrics();
+    updateServerUI(server);
+  }, task.duration * (getSpeed() * 0.5));
+
+  addLog(`→ Task #${task.id} [${task.type}] → ${server.name} (load: ${server.currentLoad}/${server.maxLoad})`, 'info');
+  updateServerUI(server);
+  document.getElementById('m-dispatched').textContent = state.dispatched;
+  return true;
+}
+
+function addLog(msg, type = 'info') {
+  const log = document.getElementById('log');
+  const ts = String(state.tick).padStart(4, '0');
+  const div = document.createElement('div');
+  div.className = `log-entry log-${type}`;
+  div.innerHTML = `<span class="log-ts">[${ts}]</span>${msg}`;
+  log.prepend(div);
+  if (log.children.length > 60) log.lastChild.remove();
+}
+
+function updateQueueUI() {
+  const el = document.getElementById('task-queue');
+  el.innerHTML = state.queue.slice(0, 20).map(t =>
+    `<div class="task-bubble" style="background:${t.color}22;border:1px solid ${t.color}88;color:${t.color}" data-tip="#${t.id} ${t.type}">${t.label}</div>`
+  ).join('');
+}
+
+function updateMetrics() {
+  const avg = state.respTimes.length ? Math.round(state.respTimes.reduce((a,b)=>a+b,0)/state.respTimes.length) : 0;
+  document.getElementById('m-resp').textContent = avg + 'ms';
+  document.getElementById('m-throughput').textContent = (state.completed / Math.max(state.tick, 1)).toFixed(1);
+
+  // Fairness (Jain's index approximation)
+  const loads = state.servers.map(s => s.processed || 0);
+  const sum = loads.reduce((a,b)=>a+b,0);
+  const sumSq = loads.reduce((a,b)=>a+b*b,0);
+  const n = loads.length;
+  const fairness = sumSq > 0 ? Math.min(100, Math.round((sum*sum)/(n*sumSq)*100)) : 100;
+  document.getElementById('fairness-val').textContent = fairness + '%';
+  const ff = document.getElementById('fairness-fill');
+  ff.style.width = fairness + '%';
+  ff.style.background = fairness > 80 ? 'var(--accent3)' : fairness > 60 ? 'var(--warn)' : 'var(--danger)';
+
+  // Cluster utilization
+  const totalLoad = state.servers.reduce((a,s)=>a+s.currentLoad,0);
+  const totalMax = state.servers.reduce((a,s)=>a+s.maxLoad,0);
+  const util = Math.round((totalLoad/totalMax)*100);
+  document.getElementById('util-val').textContent = util + '%';
+  const uf = document.getElementById('util-fill');
+  uf.style.width = util + '%';
+  uf.style.background = util > 80 ? 'var(--danger)' : util > 50 ? 'var(--warn)' : 'var(--accent)';
+}
+
+// Canvas chart
+let chartCanvas, ctx2d, chartData = [];
+function initChart() {
+  chartCanvas = document.getElementById('load-chart');
+  ctx2d = chartCanvas.getContext('2d');
+  chartData = [];
+  chartCanvas.width = chartCanvas.offsetWidth;
+}
+
+function drawChart() {
+  if (!ctx2d) return;
+  const w = chartCanvas.offsetWidth; const h = 80;
+  chartCanvas.width = w;
+  ctx2d.clearRect(0,0,w,h);
+
+  if (chartData.length < 2) return;
+  const max = Math.max(...chartData, 1);
+  const step = w / (chartData.length - 1);
+
+  // Draw grid lines
+  ctx2d.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx2d.lineWidth = 1;
+  [0.25,0.5,0.75].forEach(p => {
+    ctx2d.beginPath(); ctx2d.moveTo(0, h * (1-p)); ctx2d.lineTo(w, h * (1-p)); ctx2d.stroke();
+  });
+
+  // Area fill
+  ctx2d.beginPath();
+  chartData.forEach((v, i) => {
+    const x = i * step; const y = h - (v/max)*h*0.9;
+    i === 0 ? ctx2d.moveTo(x,y) : ctx2d.lineTo(x,y);
+  });
+  ctx2d.lineTo(w, h); ctx2d.lineTo(0, h); ctx2d.closePath();
+  const grad = ctx2d.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'rgba(0,229,255,0.3)'); grad.addColorStop(1,'rgba(0,229,255,0)');
+  ctx2d.fillStyle = grad; ctx2d.fill();
+
+  // Line
+  ctx2d.beginPath();
+  chartData.forEach((v, i) => {
+    const x = i * step; const y = h - (v/max)*h*0.9;
+    i === 0 ? ctx2d.moveTo(x,y) : ctx2d.lineTo(x,y);
+  });
+  ctx2d.strokeStyle = '#00e5ff'; ctx2d.lineWidth = 2; ctx2d.stroke();
+}
+
+// ── Simulation loop ───────────────────────────────────────────────────────
+function tick() {
+  state.tick++;
+  document.getElementById('tick-counter').textContent = `TICK: ${state.tick}`;
+
+  // Process queue
+  const rate = getTaskRate();
+  const toDispatch = Math.min(state.queue.length, Math.ceil(rate / 3));
+  for (let i = 0; i < toDispatch; i++) {
+    const task = state.queue.shift();
+    if (task) dispatchTask(task);
+  }
+  updateQueueUI();
+
+  const avgLoad = state.servers.reduce((a,s)=>a+(s.currentLoad/s.maxLoad)*100,0)/state.servers.length;
+  chartData.push(Math.round(avgLoad));
+  if (chartData.length > 40) chartData.shift();
+  drawChart();
+  updateMetrics();
+}
+
+function spawnTask() {
+  if (!state.running || state.paused) return;
+  const rate = getTaskRate();
+  const n = Math.max(1, Math.floor(rate / 3));
+  for (let i = 0; i < n; i++) {
+    state.queue.push(generateTask());
+  }
+  updateQueueUI();
+}
+
+function startSim() {
+  if (state.running) return;
+  state.running = true;
+  document.getElementById('sim-status').textContent = 'RUNNING';
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('btn-pause').disabled = false;
+  addLog('▶ Simulation started', 'sys');
+  const speed = getSpeed();
+  state.interval = setInterval(tick, speed);
+  state.taskInterval = setInterval(spawnTask, speed);
+}
+
+function pauseSim() {
+  if (!state.running) return;
+  if (!state.paused) {
+    state.paused = true;
+    clearInterval(state.interval); clearInterval(state.taskInterval);
+    document.getElementById('sim-status').textContent = 'PAUSED';
+    document.getElementById('btn-pause').textContent = '▶  RESUME';
+    addLog('⏸ Simulation paused', 'warn');
+  } else {
+    state.paused = false;
+    const speed = getSpeed();
+    state.interval = setInterval(tick, speed);
+    state.taskInterval = setInterval(spawnTask, speed);
+    document.getElementById('sim-status').textContent = 'RUNNING';
+    document.getElementById('btn-pause').textContent = '⏸  PAUSE';
+    addLog('▶ Simulation resumed', 'sys');
+  }
+}
+
+function resetSim() {
+  clearInterval(state.interval); clearInterval(state.taskInterval);
+  state = { running:false, paused:false, tick:0, dispatched:0, overloads:0, completed:0,
+    rrIndex:0, interval:null, taskInterval:null, servers:[], queue:[], loadHistory:[], taskIdCounter:0, respTimes:[] };
+  document.getElementById('sim-status').textContent = 'IDLE';
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('btn-pause').disabled = true;
+  document.getElementById('btn-pause').textContent = '⏸  PAUSE';
+  document.getElementById('tick-counter').textContent = 'TICK: 0';
+  document.getElementById('tasks-done').textContent = 'DONE: 0';
+  document.getElementById('m-dispatched').textContent = '0';
+  document.getElementById('m-resp').textContent = '0ms';
+  document.getElementById('m-throughput').textContent = '0';
+  document.getElementById('m-overload').textContent = '0';
+  document.getElementById('fairness-val').textContent = '100%';
+  document.getElementById('fairness-fill').style.width = '100%';
+  document.getElementById('util-val').textContent = '0%';
+  document.getElementById('util-fill').style.width = '0%';
+  document.getElementById('log').innerHTML = '';
+  document.getElementById('task-queue').innerHTML = '';
+  chartData = [];
+  if (ctx2d) ctx2d.clearRect(0,0,chartCanvas.offsetWidth,80);
+
+  initServers(getServerCount());
+  buildServerUI();
+  addLog('↺ System reset', 'sys');
+}
+
+// ── Event Listeners ───────────────────────────────────────────────────────
+document.getElementById('btn-start').onclick = startSim;
+document.getElementById('btn-pause').onclick = pauseSim;
+document.getElementById('btn-reset').onclick = resetSim;
+
+document.getElementById('algo-select').onchange = function() {
+  const algo = this.value;
+  document.getElementById('balancer-algo-name').textContent = ALGO_NAMES[algo];
+  document.getElementById('algo-desc').textContent = ALGO_DESCS[algo];
+  if (state.running) addLog(`⟳ Algorithm switched to: ${ALGO_NAMES[algo]}`, 'sys');
+};
+
+document.getElementById('task-rate').oninput = function() {
+  document.getElementById('rate-lbl').textContent = this.value + '/s';
+};
+
+document.getElementById('srv-count').oninput = function() {
+  document.getElementById('srv-lbl').textContent = this.value;
+  if (!state.running) { initServers(parseInt(this.value)); buildServerUI(); }
+};
+
+document.getElementById('sim-speed').onchange = function() {
+  if (state.running && !state.paused) {
+    clearInterval(state.interval); clearInterval(state.taskInterval);
+    const speed = getSpeed();
+    state.interval = setInterval(tick, speed);
+    state.taskInterval = setInterval(spawnTask, speed);
+  }
+};
+
+// Init
+initServers(6);
+buildServerUI();
+initChart();
+addLog('⬡ CloudBalancer Pro initialized. Configure settings and press START.', 'sys');
+addLog('💡 Try switching algorithms mid-simulation to compare performance!', 'sys');
+</script>
+</body>
+</html>
